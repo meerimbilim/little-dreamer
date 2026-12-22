@@ -2,7 +2,7 @@
 
 A pastel baby diary & tracker for moms — built AI-natively in an afternoon.
 
-**Live app:** runs as a [Claude artifact](https://claude.ai/artifact/46tcfdh5UYKHUMnR8Y4yki) with a real database, microphone recording and photo uploads.
+**Try it:** https://meerimbilim.github.io/little-dreamer/ — no sign-in, works beautifully on your phone.
 
 ## What it does
 
@@ -14,8 +14,8 @@ A pastel baby diary & tracker for moms — built AI-natively in an afternoon.
 ## How it's built
 
 - One HTML file. Vanilla JavaScript, hand-drawn canvas charts, no framework, no build step.
-- Hosted as a Claude artifact, where it uses runtime capabilities: a shared **database** (entries sync across devices), **microphone** access for voice notes, and **asset storage** for photos.
-- Served anywhere else (e.g. GitHub Pages), it runs in demo mode: everything works in-memory, nothing persists.
+- The hosted full version adds a synced database (entries follow you across devices), persistent voice notes, and photo storage.
+- This demo runs fully in-memory: everything works, nothing is stored.
 
 Growth bands and vaccine schedule are approximate references for curiosity — **not medical advice**. Always ask your pediatrician.
 
@@ -25,4 +25,4 @@ Soft kawaii scrapbook: lavender `#BBB7E5`, baby pink `#EFBDBD`, pistachio `#B6C6
 
 ---
 
-Made with love for little dreamers, by Meerim Kamchybekova — with Claude as the engineering team.
+Made with love for little dreamers, by Meerim Kamchybekova.
