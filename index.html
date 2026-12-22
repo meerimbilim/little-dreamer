@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Dreamer</title>
+<meta name="claude:search" content="Little Dreamer is a pastel baby diary and growth tracker app for moms. You set up a baby profile, log weight, height and head circumference and see them charted against typical ranges, check off milestones by age, and keep an interactive diary where each page can hold a note, a photo and a recorded voice message. Looks like a soft kawaii scrapbook with bows, hearts and baby footprints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* one pastel world, single theme: lavender/rose/pistachio from the mood board, red mini-hearts as accent */
+  --bg:#FFFAF8;
+  --card:#FFFFFF;
+  --lavender:#BBB7E5;
+  --rose:#F7DFDF;
+  --pink:#EFBDBD;
+  --snow:#DAE9FA;
+  --pistachio:#B6C687;
+  --yellow:#F3EDBD;
+  --ink:#5B4A5E;
+  --soft:#9A8AA0;
+  --heart:#C34A5A;
+  --line:#F0E2E4;
+  --display:"Baloo 2", "Comic Sans MS", cursive;
+  --body:"Quicksand", -apple-system, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:16px; line-height:1.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M30 24c2-4 8-4 9 1 1-5 7-5 9-1 2 5-5 9-9 12-4-3-11-7-9-12z' fill='%23EFBDBD' opacity='.35'/%3E%3Cpath d='M118 96c1.5-3 6-3 6.8.7.8-3.7 5.3-3.7 6.8-.7 1.6 3.6-3.8 6.6-6.8 8.8-3-2.2-8.4-5.2-6.8-8.8z' fill='%23BBB7E5' opacity='.3'/%3E%3Ccircle cx='70' cy='120' r='3' fill='%23DAE9FA' opacity='.5'/%3E%3Ccircle cx='140' cy='40' r='2.5' fill='%23F3EDBD' opacity='.6'/%3E%3Ccircle cx='20' cy='80' r='2' fill='%23B6C687' opacity='.35'/%3E%3C/svg%3E");
+}
+.shell{max-width:680px; margin:0 auto; padding:0 16px 90px}
+
+/* app bar */
+.appbar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 2px 10px;
+}
+.logo{font-family:var(--display); font-weight:700; font-size:1.35rem; display:flex; align-items:center; gap:8px}
+.logo svg{width:28px;height:28px}
+.uirow{display:flex; gap:8px; align-items:center;
+  --claude-color:var(--ink); --claude-background:#fff; --claude-radius:999px; --claude-font-family:var(--body);
+}
+
+/* profile header */
+.babycard{
+  background:linear-gradient(135deg,var(--rose),var(--snow));
+  border-radius:24px; padding:18px 20px; margin-bottom:14px;
+  display:flex; align-items:center; gap:14px; border:2px solid #fff;
+  box-shadow:0 8px 24px rgba(187,183,229,.25);
+}
+.babycard .face{
+  width:58px;height:58px;border-radius:50%;background:#fff; flex:none;
+  display:flex;align-items:center;justify-content:center; overflow:hidden;
+  border:2px solid var(--pink);
+}
+.babycard .face img{width:100%;height:100%;object-fit:cover}
+.babycard h1{font-family:var(--display);font-size:1.3rem;margin:0;line-height:1.2}
+.babycard .age{font-size:.9rem;color:var(--soft);font-weight:600}
+.babycard button{margin-left:auto}
+
+/* buttons & inputs */
+button{
+  font-family:var(--body); font-weight:700; font-size:.92rem; color:var(--ink);
+  background:#fff; border:2px solid var(--pink); border-radius:999px;
+  padding:8px 16px; cursor:pointer;
+}
+button.primary{background:var(--pink); border-color:var(--pink); color:#fff}
+button.ghost{border-color:var(--line); color:var(--soft)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--lavender); outline-offset:1px}
+button:disabled{opacity:.5; cursor:default}
+input,textarea,select{
+  font-family:var(--body); font-size:1rem; color:var(--ink);
+  background:#fff; border:2px solid var(--line); border-radius:14px;
+  padding:9px 12px; width:100%;
+}
+textarea{resize:vertical; min-height:84px}
+label{font-weight:700; font-size:.85rem; display:block; margin:10px 0 4px}
+
+/* tabs */
+.tabs{
+  position:fixed; bottom:12px; left:50%; transform:translateX(-50%);
+  display:flex; gap:4px; background:#fff; border:2px solid var(--line);
+  border-radius:999px; padding:5px; z-index:20; box-shadow:0 10px 30px rgba(91,74,94,.15);
+}
+.tabs a{
+  text-decoration:none; color:var(--soft); font-weight:700; font-size:.9rem;
+  padding:8px 16px; border-radius:999px; white-space:nowrap;
+}
+.tabs a.on{background:var(--lavender); color:#fff}
+
+/* cards */
+.card{
+  background:var(--card); border:2px solid var(--line); border-radius:20px;
+  padding:18px 18px 16px; margin-bottom:14px;
+}
+h2{font-family:var(--display); font-size:1.15rem; margin:0 0 10px; display:flex; align-items:center; gap:8px}
+h2 .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.note{color:var(--soft); font-size:.88rem}
+.banner{
+  background:var(--yellow); border-radius:14px; padding:10px 14px; font-size:.9rem;
+  margin-bottom:14px; display:none;
+}
+
+/* growth */
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+@media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}}
+canvas.chart{width:100%; height:190px; display:block}
+table{width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums}
+th,td{text-align:left; padding:7px 6px; border-bottom:1px dashed var(--line)}
+th{font-size:.8rem; color:var(--soft)}
+td button{padding:3px 10px; font-size:.78rem}
+
+/* milestones */
+.ageblock{margin-bottom:6px; border:2px solid var(--line); border-radius:16px; padding:12px 14px; background:#fff}
+.ageblock.now{border-color:var(--pistachio); background:#FBFDF4}
+.ageblock h3{font-family:var(--display); font-size:1rem; margin:0 0 6px; display:flex; justify-content:space-between; align-items:center}
+.ageblock h3 .count{font-size:.78rem; color:var(--soft); font-weight:600}
+.ms{display:flex; align-items:center; gap:10px; padding:5px 0; cursor:pointer}
+.ms input{width:auto; accent-color:var(--heart)}
+.ms span{flex:1}
+.ms.done span{color:var(--soft); text-decoration:line-through}
+.nowchip{background:var(--pistachio); color:#fff; border-radius:999px; font-size:.72rem; padding:2px 10px; font-weight:700}
+
+/* diary */
+.pages{
+  display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:14px;
+  padding:4px 2px 12px; -webkit-overflow-scrolling:touch;
+}
+.pages::-webkit-scrollbar{height:6px}
+.page{
+  scroll-snap-align:center; flex:0 0 min(86%,420px); min-width:0;
+  background:#fff; border:2px solid var(--rose); border-radius:22px;
+  padding:16px 18px; position:relative;
+  box-shadow:0 8px 20px rgba(239,189,189,.25);
+}
+.page .ribbon{
+  display:inline-block; background:var(--rose); border-radius:999px;
+  font-weight:700; font-size:.8rem; padding:3px 12px; margin-bottom:8px;
+}
+.page .agechip{font-size:.75rem; color:var(--soft); font-weight:600; margin-left:6px}
+.page h3{font-family:var(--display); margin:2px 0 8px; font-size:1.1rem}
+.page img.photo{width:100%; border-radius:14px; max-height:260px; object-fit:cover; margin:4px 0 8px}
+.page p{margin:0 0 8px; white-space:pre-wrap; overflow-wrap:break-word}
+.page audio{width:100%; height:38px; margin:2px 0 6px}
+.page .del{position:absolute; top:12px; right:12px; padding:3px 10px; font-size:.75rem}
+.pagenav{display:flex; justify-content:center; gap:10px; margin-top:2px}
+.empty{
+  text-align:center; color:var(--soft); padding:28px 10px;
+}
+.empty svg{width:70px; height:70px; margin-bottom:6px}
+
+/* composer */
+.recrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px}
+.reclight{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.reclight.live{background:var(--heart); animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.reclight.live{animation:none}}
+.hearts{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+.hearts span{position:absolute; font-size:14px; animation:fall 1.4s ease-in forwards}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(90px) rotate(40deg); opacity:0}}
+@media (prefers-reduced-motion: reduce){.hearts span{display:none}}
+.chip{background:var(--snow); border-radius:999px; padding:2px 10px; font-size:.75rem; font-weight:700; white-space:nowrap}
+.chip.today{background:var(--heart); color:#fff}
+.chip.soon{background:var(--yellow)}
+.visit{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px dashed var(--line)}
+.visit:last-child{border-bottom:none}
+.visit .v-ico{flex:none; width:36px; height:36px; border-radius:50%; background:var(--rose); display:flex; align-items:center; justify-content:center; font-size:1.05rem}
+.visit .v-main{flex:1; min-width:0}
+.visit .v-title{font-weight:700}
+.visit .v-sub{font-size:.85rem; color:var(--soft); overflow-wrap:break-word}
+.vaxdate{font-size:.72rem; color:var(--soft); font-weight:700; background:var(--snow); border-radius:999px; padding:1px 9px; white-space:nowrap}
+.footrow{display:flex; gap:6px; align-items:center; justify-content:center; margin:30px 0 0; color:var(--soft); font-size:.8rem}
+dialog{border:2px solid var(--line); border-radius:20px; padding:20px; max-width:420px; width:92%}
+dialog::backdrop{background:rgba(91,74,94,.35)}
+.hidden{display:none !important}
+view-section{display:block}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="appbar">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="12" fill="#BBB7E5"/><circle cx="10" cy="12" r="5.5" fill="#BBB7E5"/><circle cx="30" cy="12" r="5.5" fill="#BBB7E5"/><circle cx="10" cy="12" r="2.6" fill="#F7DFDF"/><circle cx="30" cy="12" r="2.6" fill="#F7DFDF"/><circle cx="20" cy="25" r="5.5" fill="#F7DFDF"/><circle cx="16.5" cy="19" r="1.3" fill="#5B4A5E"/><circle cx="23.5" cy="19" r="1.3" fill="#5B4A5E"/><path d="M18.8 23.5q1.2 1.2 2.4 0" stroke="#5B4A5E" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>
+      Little Dreamer
+    </div>
+    <div class="uirow"><claude-people></claude-people><claude-share></claude-share></div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="babycard" id="babycard">
+    <div class="face" id="face">🍼</div>
+    <div>
+      <h1 id="babyname">Welcome, mama</h1>
+      <div class="age" id="babyage">Set up your baby's page to begin</div>
+    </div>
+    <button id="editprofile">Edit</button>
+  </div>
+
+  <!-- DIARY -->
+  <view-section id="view-diary">
+    <div class="card">
+      <h2><span class="dot" style="background:var(--pink)"></span>New diary page</h2>
+      <label for="e-date">Date</label>
+      <input type="date" id="e-date">
+      <label for="e-title">Title</label>
+      <input type="text" id="e-title" placeholder="First giggle at the mirror…">
+      <label for="e-text">What happened today?</label>
+      <textarea id="e-text" placeholder="Write a little memory…"></textarea>
+      <label>Voice note for your baby to hear one day</label>
+      <div class="recrow">
+        <button id="recbtn" type="button">🎙️ Record</button>
+        <span class="reclight" id="reclight"></span>
+        <span class="note" id="recstatus">up to 60 seconds</span>
+      </div>
+      <div id="recpreview"></div>
+      <label for="e-photo">Photo</label>
+      <input type="file" id="e-photo" accept="image/*">
+      <div class="recrow" style="margin-top:12px">
+        <button class="primary" id="savemoment" type="button">Save this page 💌</button>
+        <span class="note" id="savenote"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--lavender)"></span>The storybook</h2>
+      <div class="pages" id="pages" aria-label="Diary pages"></div>
+      <div class="pagenav">
+        <button class="ghost" id="prevpage" type="button" aria-label="Previous page">‹ Previous</button>
+        <button class="ghost" id="nextpage" type="button" aria-label="Next page">Next ›</button>
+      </div>
+    </div>
+  </view-section>
+
+  <!-- GROWTH -->
+  <view-section id="view-growth" class="hidden">
+    <div class="card">
+      <h2><span class="dot" style="background:var(--snow)"></span>Add a measurement</h2>
+      <div class="grid3">
+        <div><label for="m-date">Date</label><input type="date" id="m-date"></div>
+        <div><label for="m-w">Weight, kg</label><input type="number" step="0.01" min="0" max="35" id="m-w" placeholder="6.4"></div>
+        <div><label for="m-h">Height, cm</label><input type="number" step="0.1" min="30" max="130" id="m-h" placeholder="62"></div>
+        <div><label for="m-hc">Head, cm</label><input type="number" step="0.1" min="25" max="60" id="m-hc" placeholder="40.5"></div>
+      </div>
+      <div class="recrow" style="margin-top:12px">
+        <button class="primary" id="savemeasure" type="button">Save 📏</button>
+        <span class="note" id="measurenote"></span>
+      </div>
+    </div>
+    <div class="card"><h2><span class="dot" style="background:var(--pink)"></span>Weight</h2><canvas class="chart" id="c-w"></canvas></div>
+    <div class="card"><h2><span class="dot" style="background:var(--lavender)"></span>Height</h2><canvas class="chart" id="c-h"></canvas></div>
+    <div class="card"><h2><span class="dot" style="background:var(--pistachio)"></span>Head circumference</h2><canvas class="chart" id="c-hc"></canvas></div>
+    <div class="card">
+      <h2><span class="dot" style="background:var(--yellow)"></span>All measurements</h2>
+      <table id="mtable"><thead><tr><th>Date</th><th>Age</th><th>kg</th><th>cm</th><th>head</th><th></th></tr></thead><tbody></tbody></table>
+      <p class="note" style="margin:10px 0 0">Shaded bands are approximate WHO typical ranges (3rd–97th percentile) — for curiosity, not medical advice. Always ask your pediatrician.</p>
+    </div>
+  </view-section>
+
+  <!-- MILESTONES -->
+  <view-section id="view-milestones" class="hidden">
+    <div class="card">
+      <h2><span class="dot" style="background:var(--pistachio)"></span>What babies do, month by month</h2>
+      <p class="note" style="margin:0 0 10px">Every baby blooms at their own pace 🌷 Tick what yours is up to.</p>
+      <div id="msblocks"></div>
+    </div>
+  </view-section>
+
+  <!-- HEALTH -->
+  <view-section id="view-health" class="hidden">
+    <div class="card">
+      <h2><span class="dot" style="background:var(--snow)"></span>Add a doctor visit</h2>
+      <div class="grid3">
+        <div><label for="v-date">Date</label><input type="date" id="v-date"></div>
+        <div><label for="v-type">Type</label>
+          <select id="v-type">
+            <option>Well-baby checkup</option>
+            <option>Vaccination</option>
+            <option>Sick visit</option>
+            <option>Specialist</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div><label for="v-doc">Doctor / clinic</label><input type="text" id="v-doc" placeholder="Dr. Lee"></div>
+      </div>
+      <label for="v-note">Note</label>
+      <input type="text" id="v-note" placeholder="Bring the vaccine booklet">
+      <div class="recrow" style="margin-top:12px">
+        <button class="primary" id="savevisit" type="button">Add to calendar 🗓️</button>
+        <span class="note" id="visitnote"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--pink)"></span>Coming up</h2>
+      <div id="upcoming"></div>
+      <h2 style="margin-top:18px"><span class="dot" style="background:var(--lavender)"></span>Past visits</h2>
+      <div id="pastvisits"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--pistachio)"></span>Immunization checklist</h2>
+      <p class="note" style="margin:0 0 10px">Follows the standard U.S. (CDC) childhood schedule 💉 Always confirm timing with your pediatrician.</p>
+      <div id="vaxblocks"></div>
+    </div>
+  </view-section>
+
+  <div class="footrow">
+    <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M5 12c-2.2 0-3.6-1.8-3-3.8C2.6 6 4.6 5 6.3 5.6 7 3.5 9 2.3 11 3c2.3.8 3.2 3.4 2.2 5.6-.8 1.9-2.7 3.4-4.8 3.4z" fill="#EFBDBD"/><circle cx="16" cy="5" r="1.6" fill="#DAE9FA"/><circle cx="19.5" cy="3.8" r="1.6" fill="#DAE9FA"/><circle cx="22.6" cy="5.4" r="1.5" fill="#DAE9FA"/></svg>
+    made with love for little dreamers
+  </div>
+</div>
+
+<dialog id="profiledlg">
+  <h2 style="margin-top:0">Baby's page 🎀</h2>
+  <label for="p-name">Name</label>
+  <input type="text" id="p-name" placeholder="e.g. Aisha">
+  <label for="p-birth">Birthday</label>
+  <input type="date" id="p-birth">
+  <label for="p-sex">Growth chart to use</label>
+  <select id="p-sex">
+    <option value="girl">Girl</option>
+    <option value="boy">Boy</option>
+  </select>
+  <label for="p-photo">Photo (optional)</label>
+  <input type="file" id="p-photo" accept="image/*">
+  <div class="recrow" style="margin-top:14px">
+    <button class="primary" id="saveprofile" type="button">Save</button>
+    <button class="ghost" id="closedlg" type="button">Close</button>
+    <span class="note" id="profilenote"></span>
+  </div>
+</dialog>
+
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ---------- reference data (approximate WHO 0–24m, P3 / median / P97) ---------- */
+const MONTHS=[0,1,2,3,4,5,6,8,10,12,15,18,21,24];
+const REF={
+ girl:{
+  w:{p3:[2.4,3.2,3.9,4.5,5.0,5.4,5.7,6.3,6.7,7.0,7.6,8.1,8.6,9.0],
+     md:[3.2,4.2,5.1,5.8,6.4,6.9,7.3,7.9,8.5,8.9,9.6,10.2,10.9,11.5],
+     p97:[4.2,5.5,6.6,7.5,8.2,8.8,9.3,10.2,10.9,11.5,12.4,13.2,14.0,14.8]},
+  h:{p3:[45.4,49.8,53.0,55.6,57.8,59.6,61.2,64.0,66.5,68.9,72.0,74.9,77.5,80.0],
+     md:[49.1,53.7,57.1,59.8,62.1,64.0,65.7,68.7,71.5,74.0,77.5,80.7,83.7,86.4],
+     p97:[52.9,57.6,61.1,64.0,66.4,68.5,70.3,73.5,76.4,79.2,83.0,86.5,89.9,92.9]},
+  hc:{p3:[31.7,34.3,36.0,37.2,38.2,39.0,39.7,40.9,41.5,42.2,42.9,43.5,43.9,44.4],
+     md:[33.9,36.5,38.3,39.5,40.6,41.5,42.2,43.4,44.2,44.9,45.7,46.2,46.7,47.2],
+     p97:[36.1,38.8,40.5,41.9,43.0,43.9,44.6,45.8,46.7,47.4,48.2,48.8,49.3,49.8]}},
+ boy:{
+  w:{p3:[2.5,3.4,4.3,5.0,5.6,6.0,6.4,6.9,7.4,7.7,8.3,8.8,9.2,9.7],
+     md:[3.3,4.5,5.6,6.4,7.0,7.5,7.9,8.6,9.2,9.6,10.3,10.9,11.5,12.2],
+     p97:[4.3,5.8,7.1,8.0,8.7,9.3,9.8,10.7,11.4,12.0,12.8,13.7,14.5,15.3]},
+  h:{p3:[46.1,50.8,54.4,57.3,59.7,61.7,63.3,66.2,68.7,71.0,74.1,76.9,79.4,81.7],
+     md:[49.9,54.7,58.4,61.4,63.9,65.9,67.6,70.6,73.3,75.7,79.1,82.3,85.1,87.8],
+     p97:[53.7,58.6,62.4,65.5,68.0,70.1,71.9,74.9,77.9,80.5,84.2,87.7,90.9,94.0]},
+  hc:{p3:[32.1,35.1,36.9,38.3,39.4,40.3,41.0,42.2,43.0,43.6,44.2,44.7,45.2,45.6],
+     md:[34.5,37.3,39.1,40.5,41.6,42.6,43.3,44.5,45.4,46.1,46.8,47.4,47.8,48.3],
+     p97:[36.9,39.5,41.3,42.7,43.9,44.8,45.6,46.8,47.7,48.5,49.3,49.9,50.4,50.9]}}
+};
+const MILESTONES=[
+ {age:2,label:"Around 2 months",items:["Smiles at people","Coos and gurgles","Follows things with the eyes","Holds head up in tummy time"]},
+ {age:4,label:"Around 4 months",items:["Laughs out loud","Pushes up on elbows","Reaches for a toy","Brings hands to mouth"]},
+ {age:6,label:"Around 6 months",items:["Rolls over both ways","Sits with support","Responds to their name","Passes a toy hand to hand"]},
+ {age:9,label:"Around 9 months",items:["Sits without support","Babbles \u201cmama\u201d, \u201cbaba\u201d","Plays peek-a-boo","Picks up small things with fingers"]},
+ {age:12,label:"Around 12 months",items:["Pulls up to stand","Cruises along furniture","Waves bye-bye","Says one or two words"]},
+ {age:18,label:"Around 18 months",items:["Walks alone","Says several single words","Points to show you something","Scribbles with a crayon"]},
+ {age:24,label:"Around 24 months",items:["Runs","Puts two words together","Kicks a ball","Follows two-step instructions"]}
+];
+const VACCINES=[
+ {age:0,label:"At birth",items:["Hepatitis B — dose 1"]},
+ {age:2,label:"2 months",items:["DTaP — dose 1","Hib — dose 1","Polio (IPV) — dose 1","Pneumococcal (PCV) — dose 1","Rotavirus — dose 1","Hepatitis B — dose 2"]},
+ {age:4,label:"4 months",items:["DTaP — dose 2","Hib — dose 2","Polio (IPV) — dose 2","Pneumococcal (PCV) — dose 2","Rotavirus — dose 2"]},
+ {age:6,label:"6 months",items:["DTaP — dose 3","Pneumococcal (PCV) — dose 3","Rotavirus — dose 3 (if needed)","Hepatitis B — dose 3 (6–18 m)","Polio (IPV) — dose 3 (6–18 m)","Flu — yearly from 6 m"]},
+ {age:12,label:"12 months",items:["MMR — dose 1","Chickenpox (varicella) — dose 1","Hepatitis A — dose 1","Hib — dose 4 (12–15 m)","Pneumococcal (PCV) — dose 4 (12–15 m)"]},
+ {age:15,label:"15–18 months",items:["DTaP — dose 4","Hepatitis A — dose 2 (6 m after dose 1)"]}
+];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+let DB=null, ASSETS=null, dbSettled=false;
+let profile=null;           // {name,birth,sex,photo?}
+let measurements={};        // id -> {d,w,h,hc}
+let entries={};             // id -> {d,title,text,audio?,photo?,created}
+let msDone={};              // milestoneKey -> true
+let vaxDone={};             // vaccineKey -> date string
+let visits={};              // id -> {d,type,doc,note}
+const esc=s=>String(s??"");
+
+/* ---------- boot capabilities ---------- */
+(async()=>{
+  try{DB=await window.claude?.use?.("db")??null}catch(e){DB=null}
+  try{ASSETS=await window.claude?.use?.("assets")??null}catch(e){ASSETS=null}
+  if(!DB){
+    const b=$("banner");
+    b.style.display="block";
+    b.textContent="Demo mode: nothing is saved. Open this page signed in on claude.ai to keep your diary.";
+    dbSettled=true; render();
+    return;
+  }
+  const t=setTimeout(()=>{dbSettled=true;render()},10000);
+  let first=0;
+  const settle=()=>{if(++first>=6){clearTimeout(t);dbSettled=true;render()}};
+  DB.doc("profile/main").onSnapshot(s=>{profile=s.exists?{...s.data()}:null;settle();render()},e=>settle());
+  DB.doc("milestones/main").onSnapshot(s=>{msDone=s.exists?{...(s.data().done||{})}:{};settle();renderMilestones()},e=>settle());
+  DB.collection("measurements").onSnapshot(s=>{measurements={};s.docs.forEach(d=>measurements[d.id]={...d.data()});settle();renderGrowth()},e=>settle());
+  DB.collection("entries").onSnapshot(s=>{entries={};s.docs.forEach(d=>entries[d.id]={...d.data()});settle();renderDiary()},e=>settle());
+  DB.doc("immunizations/main").onSnapshot(s=>{vaxDone=s.exists?{...(s.data().done||{})}:{};settle();renderVax()},e=>settle());
+  DB.collection("visits").onSnapshot(s=>{visits={};s.docs.forEach(d=>visits[d.id]={...d.data()});settle();renderVisits()},e=>settle());
+})();
+
+/* ---------- helpers ---------- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ageMonthsAt(dateStr){
+  if(!profile?.birth)return null;
+  const b=new Date(profile.birth+"T00:00"), d=new Date(dateStr+"T00:00");
+  return (d-b)/(1000*60*60*24*30.4375);
+}
+function ageText(m){
+  if(m==null||m<0)return"";
+  if(m<1){const w=Math.floor(m*4.345);return w<=0?"newborn":w+(w===1?" week":" weeks")}
+  const mo=Math.floor(m), wk=Math.floor((m-mo)*4.345);
+  return mo+(mo===1?" month":" months")+(wk?" "+wk+(wk===1?" week":" weeks"):"");
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+async function put(path,data){ if(DB){await DB.doc(path).set(data)} }
+async function del(path){ if(DB){await DB.doc(path).delete()} }
+function shrinkImage(file,max){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const sc=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>b?res(b):rej(new Error("no blob")),"image/jpeg",.82);
+    };
+    img.onerror=rej; img.src=url;
+  });
+}
+function heartBurst(){
+  const box=$("hearts");
+  for(let i=0;i<10;i++){
+    const s=document.createElement("span");
+    s.textContent="❤";s.style.color="#C34A5A";
+    s.style.left=(10+Math.random()*80)+"%";
+    s.style.top=(20+Math.random()*40)+"%";
+    s.style.animationDelay=(Math.random()*.3)+"s";
+    box.appendChild(s); setTimeout(()=>s.remove(),1800);
+  }
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+  if(profile){
+    $("babyname").textContent=profile.name||"Little one";
+    const m=ageMonthsAt(todayStr());
+    $("babyage").textContent=(m!=null?ageText(m)+" old":"")+(profile.sex?" · "+(profile.sex==="girl"?"🎀":"🧸"):"");
+    const f=$("face"); f.textContent="";
+    if(profile.photo){const img=new Image();img.src="/_blob/"+profile.photo;img.alt="";f.appendChild(img)}
+    else f.textContent=profile.sex==="boy"?"🧸":"🎀";
+  }else{
+    $("babyname").textContent="Welcome, mama";
+    $("babyage").textContent="Set up your baby's page to begin";
+    $("face").textContent="🍼";
+  }
+}
+$("editprofile").addEventListener("click",()=>{
+  $("p-name").value=profile?.name||"";
+  $("p-birth").value=profile?.birth||"";
+  $("p-sex").value=profile?.sex||"girl";
+  $("profilenote").textContent="";
+  $("profiledlg").showModal();
+});
+$("closedlg").addEventListener("click",()=>$("profiledlg").close());
+$("saveprofile").addEventListener("click",async()=>{
+  if(!dbSettled){$("profilenote").textContent="One moment, still loading…";return}
+  const name=$("p-name").value.trim(), birth=$("p-birth").value;
+  if(!name||!birth){$("profilenote").textContent="Name and birthday, please 🌸";return}
+  const next={name,birth,sex:$("p-sex").value};
+  if(profile?.photo)next.photo=profile.photo;
+  const file=$("p-photo").files[0];
+  try{
+    if(file&&ASSETS){
+      $("profilenote").textContent="Uploading photo…";
+      const blob=await shrinkImage(file,600);
+      const up=await ASSETS.upload(new File([blob],"baby.jpg",{type:"image/jpeg"}));
+      next.photo=up.id;
+    }else if(file&&!ASSETS){
+      $("profilenote").textContent="Photos need edit access — saved without photo.";
+    }
+    profile=next; await put("profile/main",next);
+    $("profiledlg").close(); render();
+  }catch(e){$("profilenote").textContent="Couldn't save: "+esc(e.message)}
+});
+
+/* ---------- growth ---------- */
+$("m-date").value=todayStr();
+$("savemeasure").addEventListener("click",async()=>{
+  if(!dbSettled){$("measurenote").textContent="One moment, still loading…";return}
+  const d=$("m-date").value, w=parseFloat($("m-w").value), h=parseFloat($("m-h").value), hc=parseFloat($("m-hc").value);
+  if(!d||(!w&&!h&&!hc)){$("measurenote").textContent="Add a date and at least one number 🌸";return}
+  const rec={d}; if(w)rec.w=w; if(h)rec.h=h; if(hc)rec.hc=hc;
+  const id=uid(); measurements[id]=rec;
+  $("m-w").value=$("m-h").value=$("m-hc").value="";
+  $("measurenote").textContent="Saved 💕"; setTimeout(()=>$("measurenote").textContent="",2000);
+  renderGrowth();
+  try{await put("measurements/"+id,rec)}catch(e){$("measurenote").textContent="Save failed: "+esc(e.message)}
+});
+function drawChart(cv,key,unit){
+  const ctx=cv.getContext("2d"), dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth||600, H=cv.clientHeight||190;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  const ref=REF[profile?.sex==="boy"?"boy":"girl"][key];
+  const pts=Object.values(measurements).filter(m=>m[key]!=null&&ageMonthsAt(m.d)!=null)
+    .map(m=>({x:ageMonthsAt(m.d),y:m[key]})).filter(p=>p.x>=0&&p.x<=24).sort((a,b)=>a.x-b.x);
+  const ys=[...ref.p3,...ref.p97,...pts.map(p=>p.y)];
+  const ymin=Math.min(...ys)*0.95, ymax=Math.max(...ys)*1.04;
+  const L=34,R=8,T=8,B=22;
+  const X=m=>L+(W-L-R)*m/24, Y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));
+  // grid + labels
+  ctx.font="11px Quicksand"; ctx.fillStyle="#9A8AA0"; ctx.strokeStyle="#F0E2E4";
+  [0,6,12,18,24].forEach(m=>{ctx.beginPath();ctx.moveTo(X(m),T);ctx.lineTo(X(m),H-B);ctx.stroke();ctx.fillText(m+"m",X(m)-6,H-7)});
+  const step=(ymax-ymin)/4;
+  for(let i=0;i<=4;i++){const v=ymin+step*i;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();ctx.fillText((Math.round(v*10)/10)+"",4,Y(v)+4)}
+  // band
+  ctx.beginPath();
+  MONTHS.forEach((m,i)=>i?ctx.lineTo(X(m),Y(ref.p97[i])):ctx.moveTo(X(m),Y(ref.p97[i])));
+  for(let i=MONTHS.length-1;i>=0;i--)ctx.lineTo(X(MONTHS[i]),Y(ref.p3[i]));
+  ctx.closePath(); ctx.fillStyle="rgba(187,183,229,.22)"; ctx.fill();
+  // median
+  ctx.beginPath(); ctx.setLineDash([5,4]); ctx.strokeStyle="#BBB7E5"; ctx.lineWidth=1.5;
+  MONTHS.forEach((m,i)=>i?ctx.lineTo(X(m),Y(ref.md[i])):ctx.moveTo(X(m),Y(ref.md[i])));
+  ctx.stroke(); ctx.setLineDash([]);
+  // baby line
+  if(pts.length){
+    ctx.beginPath(); ctx.strokeStyle="#C34A5A"; ctx.lineWidth=2.2;
+    pts.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));
+    ctx.stroke();
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(X(p.x),Y(p.y),4,0,7);ctx.fillStyle="#C34A5A";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke()});
+    const last=pts[pts.length-1];
+    ctx.font="700 11px Quicksand"; ctx.fillStyle="#5B4A5E";
+    ctx.fillText(last.y+" "+unit,Math.min(X(last.x)+7,W-52),Y(last.y)-7);
+  }else{
+    ctx.font="12px Quicksand"; ctx.fillStyle="#9A8AA0";
+    ctx.fillText(profile?"No "+unit+" entries yet":"Set up the baby profile first",L+14,H/2);
+  }
+}
+function renderGrowth(){
+  drawChart($("c-w"),"w","kg");
+  drawChart($("c-h"),"h","cm");
+  drawChart($("c-hc"),"hc","cm");
+  const tb=$("mtable").tBodies[0]; tb.textContent="";
+  Object.entries(measurements).sort((a,b)=>b[1].d<a[1].d?-1:1).forEach(([id,m])=>{
+    const tr=document.createElement("tr");
+    const cells=[m.d,ageText(ageMonthsAt(m.d)),m.w??"–",m.h??"–",m.hc??"–"];
+    cells.forEach(c=>{const td=document.createElement("td");td.textContent=c;tr.appendChild(td)});
+    const td=document.createElement("td"), btn=document.createElement("button");
+    btn.textContent="✕"; btn.className="ghost"; btn.setAttribute("aria-label","Delete measurement");
+    btn.addEventListener("click",async()=>{
+      if(btn.dataset.arm){delete measurements[id];renderGrowth();try{await del("measurements/"+id)}catch(e){}}
+      else{btn.dataset.arm="1";btn.textContent="sure?";setTimeout(()=>{btn.dataset.arm="";btn.textContent="✕"},2500)}
+    });
+    td.appendChild(btn); tr.appendChild(td); tb.appendChild(tr);
+  });
+}
+
+/* ---------- milestones ---------- */
+function renderMilestones(){
+  const box=$("msblocks"); box.textContent="";
+  const now=profile?ageMonthsAt(todayStr()):null;
+  let current=null;
+  if(now!=null){current=MILESTONES[0];for(const g of MILESTONES){if(now>=g.age-1)current=g}}
+  MILESTONES.forEach(g=>{
+    const div=document.createElement("div"); div.className="ageblock"+(g===current?" now":"");
+    const h=document.createElement("h3");
+    const left=document.createElement("span"); left.textContent=g.label+" ";
+    if(g===current){const c=document.createElement("span");c.className="nowchip";c.textContent="right now ✨";left.appendChild(c)}
+    const done=g.items.filter((_,i)=>msDone[g.age+"-"+i]).length;
+    const cnt=document.createElement("span"); cnt.className="count"; cnt.textContent=done+"/"+g.items.length;
+    h.appendChild(left); h.appendChild(cnt); div.appendChild(h);
+    g.items.forEach((item,i)=>{
+      const key=g.age+"-"+i;
+      const lab=document.createElement("label"); lab.className="ms"+(msDone[key]?" done":"");
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!msDone[key]; cb.id="ms-"+key;
+      cb.addEventListener("change",async()=>{
+        if(cb.checked){msDone[key]=true;heartBurst()}else delete msDone[key];
+        renderMilestones();
+        try{await put("milestones/main",{done:msDone})}catch(e){}
+      });
+      const sp=document.createElement("span"); sp.textContent=item;
+      lab.appendChild(cb); lab.appendChild(sp); div.appendChild(lab);
+    });
+    box.appendChild(div);
+  });
+}
+
+/* ---------- diary ---------- */
+$("e-date").value=todayStr();
+let recState=null; // {rec, stream, chunks, timer, blob, url}
+$("recbtn").addEventListener("click",async()=>{
+  if(recState?.rec?.state==="recording"){stopRec();return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){$("recstatus").textContent="Microphone isn't available here — write or add a photo instead 💗";return}
+  const rec=new MediaRecorder(stream,{audioBitsPerSecond:32000});
+  const chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+    if(blob.size>800*1024){$("recstatus").textContent="That one came out too big — try a shorter note 💗";recState=null;return}
+    const fr=new FileReader();
+    fr.onload=()=>{
+      recState={blob,dataUrl:fr.result};
+      const pv=$("recpreview"); pv.textContent="";
+      const au=document.createElement("audio"); au.controls=true; au.src=fr.result; pv.appendChild(au);
+      const rm=document.createElement("button"); rm.className="ghost"; rm.textContent="Remove"; rm.type="button";
+      rm.addEventListener("click",()=>{recState=null;pv.textContent="";$("recstatus").textContent="up to 60 seconds"});
+      pv.appendChild(rm);
+      $("recstatus").textContent="Voice note attached 🎀";
+    };
+    fr.readAsDataURL(blob);
+    $("reclight").classList.remove("live"); $("recbtn").textContent="🎙️ Record";
+  };
+  rec.start();
+  let left=60;
+  const timer=setInterval(()=>{ left--; $("recstatus").textContent="recording… "+left+"s left";
+    if(left<=0)stopRec(); },1000);
+  recState={rec,stream,timer};
+  $("reclight").classList.add("live"); $("recbtn").textContent="⏹ Stop";
+  $("recstatus").textContent="recording… 60s left";
+});
+function stopRec(){ if(recState?.timer)clearInterval(recState.timer); if(recState?.rec?.state==="recording")recState.rec.stop(); }
+
+$("savemoment").addEventListener("click",async()=>{
+  if(!dbSettled){$("savenote").textContent="One moment, still loading…";return}
+  const d=$("e-date").value||todayStr();
+  const title=$("e-title").value.trim(), text=$("e-text").value.trim();
+  if(!title&&!text&&!recState?.dataUrl&&!$("e-photo").files[0]){$("savenote").textContent="Add a note, a voice, or a photo first 🌸";return}
+  const entry={d,title,text,created:Date.now()};
+  const file=$("e-photo").files[0];
+  try{
+    if(file&&ASSETS){
+      $("savenote").textContent="Uploading photo…";
+      const blob=await shrinkImage(file,1200);
+      const up=await ASSETS.upload(new File([blob],"moment.jpg",{type:"image/jpeg"}));
+      entry.photo=up.id;
+    }else if(file&&!ASSETS){$("savenote").textContent="Photos need edit access — saving without it."}
+    if(recState?.dataUrl)entry.audio=recState.dataUrl;
+    const id=uid(); entries[id]=entry; renderDiary();
+    $("e-title").value=""; $("e-text").value=""; $("e-photo").value=""; $("recpreview").textContent="";
+    recState=null; $("recstatus").textContent="up to 60 seconds";
+    $("savenote").textContent="Saved to the storybook 💌"; setTimeout(()=>$("savenote").textContent="",2500);
+    await put("entries/"+id,entry);
+  }catch(e){$("savenote").textContent="Save failed: "+esc(e.message)}
+});
+function renderDiary(){
+  const box=$("pages"); box.textContent="";
+  const list=Object.entries(entries).sort((a,b)=>a[1].d<b[1].d?1:a[1].d>b[1].d?-1:b[1].created-a[1].created);
+  if(!list.length){
+    const e=document.createElement("div"); e.className="empty"; e.style.flex="1 0 100%";
+    e.innerHTML='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M20 38c-5 0-8.5-4.2-7-9 1.3-4.6 6-7 10-5.6C24.6 18.6 29.3 16 34 17.6c5.3 1.9 7.4 8 5 13-1.9 4.3-6.3 7.4-11 7.4z" fill="#F7DFDF"/><circle cx="41" cy="22" r="3.4" fill="#DAE9FA"/><circle cx="48" cy="19" r="3.4" fill="#DAE9FA"/><circle cx="53.5" cy="23" r="3.2" fill="#DAE9FA"/></svg><div>The storybook is empty — write the first page above 🌙</div>';
+    box.appendChild(e); return;
+  }
+  list.forEach(([id,en])=>{
+    const pg=document.createElement("article"); pg.className="page";
+    const rb=document.createElement("span"); rb.className="ribbon"; rb.textContent=en.d;
+    pg.appendChild(rb);
+    const am=ageMonthsAt(en.d);
+    if(am!=null&&am>=0){const ac=document.createElement("span");ac.className="agechip";ac.textContent=ageText(am)+" old";pg.appendChild(ac)}
+    if(en.title){const h=document.createElement("h3");h.textContent=en.title;pg.appendChild(h)}
+    if(en.photo){const img=new Image();img.className="photo";img.alt="";img.src="/_blob/"+en.photo;pg.appendChild(img)}
+    if(en.text){const p=document.createElement("p");p.textContent=en.text;pg.appendChild(p)}
+    if(en.audio&&typeof en.audio==="string"&&en.audio.startsWith("data:audio")){
+      const au=document.createElement("audio");au.controls=true;au.src=en.audio;pg.appendChild(au);
+    }
+    const dl=document.createElement("button"); dl.className="ghost del"; dl.textContent="✕"; dl.setAttribute("aria-label","Delete page");
+    dl.addEventListener("click",async()=>{
+      if(dl.dataset.arm){delete entries[id];renderDiary();try{await del("entries/"+id)}catch(e){}}
+      else{dl.dataset.arm="1";dl.textContent="sure?";setTimeout(()=>{dl.dataset.arm="";dl.textContent="✕"},2500)}
+    });
+    pg.appendChild(dl);
+    box.appendChild(pg);
+  });
+}
+const pageScroll=dir=>{
+  const box=$("pages"), w=box.querySelector(".page")?.offsetWidth||300;
+  box.scrollBy({left:dir*(w+14),behavior:"smooth"});
+};
+$("prevpage").addEventListener("click",()=>pageScroll(-1));
+$("nextpage").addEventListener("click",()=>pageScroll(1));
+addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea,select"))return;
+  if(location.hash!=="#growth"&&location.hash!=="#milestones"&&location.hash!=="#health"){
+    if(e.key==="ArrowLeft")pageScroll(-1);
+    if(e.key==="ArrowRight")pageScroll(1);
+  }
+});
+
+/* ---------- health: visits & immunizations ---------- */
+$("v-date").value=todayStr();
+const VISIT_ICONS={"Well-baby checkup":"🩺","Vaccination":"💉","Sick visit":"🤒","Specialist":"👩‍⚕️","Other":"📋"};
+function daysUntil(d){return Math.round((new Date(d+"T00:00")-new Date(todayStr()+"T00:00"))/864e5)}
+$("savevisit").addEventListener("click",async()=>{
+  if(!dbSettled){$("visitnote").textContent="One moment, still loading…";return}
+  const d=$("v-date").value;
+  if(!d){$("visitnote").textContent="Pick a date 🌸";return}
+  const rec={d,type:$("v-type").value,doc:$("v-doc").value.trim(),note:$("v-note").value.trim()};
+  const id=uid(); visits[id]=rec; renderVisits();
+  $("v-doc").value=$("v-note").value="";
+  $("visitnote").textContent="Added 🗓️"; setTimeout(()=>$("visitnote").textContent="",2000);
+  try{await put("visits/"+id,rec)}catch(e){$("visitnote").textContent="Save failed: "+esc(e.message)}
+});
+function visitRow(id,v,future){
+  const row=document.createElement("div"); row.className="visit";
+  const ico=document.createElement("div"); ico.className="v-ico"; ico.textContent=VISIT_ICONS[v.type]||"📋";
+  const main=document.createElement("div"); main.className="v-main";
+  const t=document.createElement("div"); t.className="v-title"; t.textContent=v.type+(v.doc?" · "+v.doc:"");
+  const s=document.createElement("div"); s.className="v-sub"; s.textContent=v.d+(v.note?" — "+v.note:"");
+  main.appendChild(t); main.appendChild(s);
+  row.appendChild(ico); row.appendChild(main);
+  if(future){
+    const n=daysUntil(v.d);
+    const chip=document.createElement("span"); chip.className="chip"+(n===0?" today":n<=7?" soon":"");
+    chip.textContent=n===0?"today!":n===1?"tomorrow":"in "+n+" days";
+    row.appendChild(chip);
+  }
+  const rm=document.createElement("button"); rm.className="ghost"; rm.textContent="✕";
+  rm.setAttribute("aria-label","Delete visit"); rm.style.padding="3px 10px"; rm.style.fontSize=".75rem";
+  rm.addEventListener("click",async()=>{
+    if(rm.dataset.arm){delete visits[id];renderVisits();try{await del("visits/"+id)}catch(e){}}
+    else{rm.dataset.arm="1";rm.textContent="sure?";setTimeout(()=>{rm.dataset.arm="";rm.textContent="✕"},2500)}
+  });
+  row.appendChild(rm);
+  return row;
+}
+function renderVisits(){
+  const up=$("upcoming"), past=$("pastvisits");
+  if(!up)return;
+  up.textContent=""; past.textContent="";
+  const all=Object.entries(visits);
+  const fut=all.filter(([,v])=>daysUntil(v.d)>=0).sort((a,b)=>a[1].d<b[1].d?-1:1);
+  const old=all.filter(([,v])=>daysUntil(v.d)<0).sort((a,b)=>a[1].d<b[1].d?1:-1);
+  if(!fut.length){const e=document.createElement("div");e.className="note";e.textContent="Nothing booked — add the next checkup above 🌼";up.appendChild(e)}
+  fut.forEach(([id,v])=>up.appendChild(visitRow(id,v,true)));
+  if(!old.length){const e=document.createElement("div");e.className="note";e.textContent="No past visits yet.";past.appendChild(e)}
+  old.forEach(([id,v])=>past.appendChild(visitRow(id,v,false)));
+}
+function renderVax(){
+  const box=$("vaxblocks"); if(!box)return;
+  box.textContent="";
+  const now=profile?ageMonthsAt(todayStr()):null;
+  let current=null;
+  if(now!=null){current=VACCINES[0];for(const g of VACCINES){if(now>=g.age-0.5)current=g}}
+  VACCINES.forEach(g=>{
+    const div=document.createElement("div"); div.className="ageblock"+(g===current?" now":"");
+    const h=document.createElement("h3");
+    const left=document.createElement("span"); left.textContent=g.label+" ";
+    if(g===current){const c=document.createElement("span");c.className="nowchip";c.textContent="due around now 💉";left.appendChild(c)}
+    const done=g.items.filter((_,i)=>vaxDone["v"+g.age+"-"+i]).length;
+    const cnt=document.createElement("span"); cnt.className="count"; cnt.textContent=done+"/"+g.items.length;
+    h.appendChild(left); h.appendChild(cnt); div.appendChild(h);
+    g.items.forEach((item,i)=>{
+      const key="v"+g.age+"-"+i;
+      const lab=document.createElement("label"); lab.className="ms"+(vaxDone[key]?" done":"");
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!vaxDone[key]; cb.id="vax-"+key;
+      cb.addEventListener("change",async()=>{
+        if(cb.checked){vaxDone[key]=todayStr();heartBurst()}else delete vaxDone[key];
+        renderVax();
+        try{await put("immunizations/main",{done:vaxDone})}catch(e){}
+      });
+      const sp=document.createElement("span"); sp.textContent=item;
+      lab.appendChild(cb); lab.appendChild(sp);
+      if(vaxDone[key]&&typeof vaxDone[key]==="string"){
+        const dt=document.createElement("span"); dt.className="vaxdate"; dt.textContent="✓ "+vaxDone[key]; lab.appendChild(dt);
+      }
+      div.appendChild(lab);
+    });
+    box.appendChild(div);
+  });
+}
+
+/* ---------- tabs ---------- */
+const VIEWS=["diary","growth","milestones","health"];
+function showView(){
+  let v=location.hash.replace("#","")||"diary";
+  if(!VIEWS.includes(v))v="diary";
+  VIEWS.forEach(x=>{
+    $("view-"+x).classList.toggle("hidden",x!==v);
+    document.querySelector('.tabs a[href="#'+x+'"]').classList.toggle("on",x===v);
+  });
+  if(v==="growth")renderGrowth();
+}
+addEventListener("hashchange",showView);
+
+/* ---------- export ---------- */
+addEventListener("claude:export",e=>{
+  e.detail.setRows("#pages",Object.values(entries).map(en=>({Date:en.d,Title:en.title||"",Note:en.text||"",Photo:en.photo?"yes":"",Voice:en.audio?"yes":""})));
+  e.detail.setRows("#mtable",Object.values(measurements).map(m=>({Date:m.d,"Weight kg":m.w??"","Height cm":m.h??"","Head cm":m.hc??""})));
+  e.detail.setRows("#upcoming",Object.values(visits).map(v=>({Date:v.d,Type:v.type,Doctor:v.doc||"",Note:v.note||""})));
+});
+
+/* ---------- render all ---------- */
+function render(){renderProfile();renderDiary();renderGrowth();renderMilestones();renderVisits();renderVax()}
+render();
+if(document.readyState==="loading")addEventListener("DOMContentLoaded",showView);else showView();
+addEventListener("resize",()=>{if(!$("view-growth").classList.contains("hidden"))renderGrowth()});
+</script>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#diary">📖 Diary</a>
+  <a href="#growth">📏 Growth</a>
+  <a href="#milestones">🌷 Milestones</a>
+  <a href="#health">💉 Health</a>
+</nav>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
